@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carent Admin - Quản lý giá bán</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      html,
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background-color: var(--light-bg);
+        overflow-x: hidden;
+      }
+      :root {
+        --primary: #1b263b;
+        --accent: #00a8e8;
+        --light-bg: #f5f6fa;
+        --text-dark: #1a1a1a;
+        --text-muted: #6c757d;
+        --card-bg: #ffffff;
+        --border-color: #dee2e6;
+      }
+
+      body {
+        font-family: "Inter", "Segoe UI", sans-serif;
+        background: var(--light-bg);
+        margin: 0;
+        color: var(--text-dark);
+      }
+
+      header {
+        background: linear-gradient(135deg, #1b263b, #243447);
+        color: #ffffff;
+        padding: 24px 0;
+        text-align: center;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        margin-left: 240px;
+      }
+
+      header h2 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.8rem;
+      }
+
+      /* ======= BỐ CỤC CHUNG ======= */
+      /* ======= LAYOUT ======= */
+      .layout {
+        display: flex;
+        max-width: 1400px;
+        margin: 30px auto;
+        gap: 16px; /* khoảng cách giữa bảng và bộ lọc */
+        margin-left: 240px; /* giữ khoảng cho sidebar trái */
+        position: relative;
+      }
+
+      /* ======= CONTAINER BẢNG ======= */
+      .container {
+        flex: 1; /* chiếm phần lớn không gian */
+        background: var(--card-bg);
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        padding: 24px 28px;
+        /* loại bỏ margin-right nếu có */
+      }
+      /* ======= BẢNG GIÁ ======= */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      thead th {
+        background: linear-gradient(135deg, #1b263b, #2d3f54);
+        color: #ffffff;
+        padding: 14px 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        border-bottom: 2px solid #1b263b;
+      }
+
+      tbody tr {
+        transition: background 0.2s ease;
+      }
+
+      tbody tr:hover {
+        background: #f4f8ff;
+      }
+
+      td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+      }
+
+      td:first-child {
+        font-weight: 600;
+        color: var(--text-dark);
+      }
+
+      input[type="text"],
+      input[type="number"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+        background: #f9fafb;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+      }
+
+      input[type="text"]:focus,
+      input[type="number"]:focus {
+        outline: none;
+        border-color: var(--accent);
+        background: #ffffff;
+        box-shadow: 0 0 6px rgba(0, 168, 232, 0.15);
+      }
+
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-wrap input {
+        width: 100%;
+        text-align: right;
+        padding-right: 30px;
+      }
+
+      .input-wrap span {
+        position: absolute;
+        right: 10px;
+        color: var(--text-muted);
+        font-weight: 500;
+        pointer-events: none;
+      }
+
+      td:last-child {
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      th:nth-child(1) {
+        width: 28%;
+      }
+      th:nth-child(2) {
+        width: 18%;
+      }
+      th:nth-child(3),
+      th:nth-child(4),
+      th:nth-child(5) {
+        width: 18%;
+      }
+
+      /* === SIDEBAR === */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0e1117 0%, #1a1d24 100%);
+        color: #d3d6dc;
+        padding-top: 30px;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .sidebar h4 {
+        position: relative;
+        text-align: center;
+        margin-bottom: 40px;
+        font-weight: 800;
+        font-size: 1.6rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: transparent;
+        background: linear-gradient(145deg, #c0c0c0, #ffffff, #b30021);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+        transition: all 0.4s ease;
+        cursor: default;
+      }
+
+      .sidebar h4:hover {
+        text-shadow: 0 0 6px rgba(255, 200, 200, 0.4),
+          0 0 12px rgba(255, 255, 255, 0.3), 0 0 24px rgba(255, 180, 200, 0.25);
+        transform: scale(1.03);
+        filter: brightness(1.15);
+      }
+
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #aab0b9;
+        padding: 10px 22px;
+        text-decoration: none;
+        border-radius: 10px;
+        margin: 4px 10px;
+        transition: 0.3s;
+        font-weight: 400;
+        font-size: 0.93rem;
+        letter-spacing: 0.3px;
+      }
+
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: #2b3142;
+        color: #fff;
+        transform: translateX(4px);
+        font-weight: 500;
+      }
+      /* === SIDEBAR PHẢI: BỘ LỌC TÌM KIẾM === */
+      .filter-sidebar {
+        position: relative; /* bỏ fixed */
+        top: 0; /* loại bỏ offset */
+        right: 0;
+        width: 260px;
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        padding: 20px 18px;
+        box-sizing: border-box;
+        z-index: auto; /* không cần cố định nữa */
+      }
+
+      .filter-sidebar h3 {
+        font-size: 1.2rem;
+        margin-bottom: 12px;
+        font-weight: 600;
+        color: #1b263b;
+      }
+
+      .filter-sidebar input,
+      .filter-sidebar select {
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: 0.2s;
+      }
+
+      .filter-sidebar input:focus,
+      .filter-sidebar select:focus {
+        border-color: #00a8e8;
+        box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.2);
+      }
+
+      .filter-sidebar button {
+        width: 100%;
+        background: #1b263b;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.25s;
+      }
+
+      .filter-sidebar button:hover {
+        background: #00a8e8;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ✅ SIDEBAR -->
+    <div class="sidebar">
+      <h4 onclick="window.location.href='index-admin.html'">Carent</h4>
+      <a href="index-admin.html"
+        ><i class="fas fa-gauge"></i> Trung Tâm Admin</a
+      >
+      <a href="users.html"><i class="fas fa-users"></i> Người dùng</a>
+      <a href="categories.html"><i class="fas fa-car"></i> Hãng xe</a>
+      <a href="products.html"><i class="fas fa-boxes-stacked"></i> Sản phẩm</a>
+      <a href="imports.html"><i class="fas fa-truck-loading"></i> Nhập hàng</a>
+      <a href="pricing.html" class="active"
+        ><i class="fas fa-tags"></i> Giá bán</a
+      >
+      <a href="orders.html"><i class="fas fa-receipt"></i> Đơn hàng</a>
+      <a href="inventory.html"><i class="fas fa-warehouse"></i> Tồn kho</a>
+    </div>
+    <div class="layout">
+      <!-- Sidebar -->
+      <aside class="filter-sidebar">
+        <h3>Bộ lọc tìm kiếm</h3>
+        <input type="text" id="searchName" placeholder="Tên xe..." />
+        <input type="text" id="searchBrand" placeholder="Hãng xe..." />
+        <input
+          type="text"
+          id="searchPrice"
+          placeholder="Giá"
+          oninput="formatFilterPriceInput(this); searchTable()"
+        />
+        <input type="text" id="searchProfit" placeholder="Lợi nhuận (%)" />
+        <button class="filter" onclick="searchTable()">Lọc</button>
+        <button class="reset" onclick="resetFilters()">Đặt lại</button>
+      </aside>
+
+      <!-- Container bảng -->
+      <div class="container">
+        <table>
+          <thead>
+            <tr>
+              <th>Xe</th>
+              <th>Hãng</th>
+              <th>Giá vốn (VNĐ)</th>
+              <th>% Lợi nhuận</th>
+              <th>Giá bán (VNĐ)</th>
+            </tr>
+          </thead>
+          <tbody id="pricingTable"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      // --- Lấy dữ liệu từ localStorage hoặc dùng mặc định ---
+      const storedCars = localStorage.getItem("carsData");
+      const cars = storedCars
+        ? JSON.parse(storedCars)
+        : [
+            {
+              id: 1,
+              name: "Porsche 911",
+              brand: "Porsche",
+              cost: 11500000000,
+              profit: 20,
+            },
+            {
+              id: 2,
+              name: "Audi Q8",
+              brand: "Audi",
+              cost: 4500000000,
+              profit: 18,
+            },
+            {
+              id: 3,
+              name: "Audi RS Etron",
+              brand: "Audi",
+              cost: 7800000000,
+              profit: 15,
+            },
+            {
+              id: 4,
+              name: "Audi Sportback",
+              brand: "Audi",
+              cost: 6200000000,
+              profit: 15,
+            },
+            {
+              id: 5,
+              name: "Lamborghini Sian Roadster",
+              brand: "Lamborghini",
+              cost: 22300000000,
+              profit: 25,
+            },
+            {
+              id: 6,
+              name: "Lamborghini Urus SE",
+              brand: "Lamborghini",
+              cost: 18600000000,
+              profit: 22,
+            },
+            {
+              id: 7,
+              name: "Porsche Macan 4S",
+              brand: "Porsche",
+              cost: 3200000000,
+              profit: 18,
+            },
+            {
+              id: 8,
+              name: "McLaren 720S",
+              brand: "McLaren",
+              cost: 7400000000,
+              profit: 20,
+            },
+            {
+              id: 9,
+              name: "McLaren M6 GT",
+              brand: "McLaren",
+              cost: 17400000000,
+              profit: 20,
+            },
+            {
+              id: 10,
+              name: "McLaren Solus GT",
+              brand: "McLaren",
+              cost: 11800000000,
+              profit: 20,
+            },
+            {
+              id: 11,
+              name: "Porsche 718 Cayman",
+              brand: "Porsche",
+              cost: 9860000000,
+              profit: 18,
+            },
+            {
+              id: 12,
+              name: "Porsche Panamera 4",
+              brand: "Porsche",
+              cost: 6420000000,
+              profit: 18,
+            },
+            {
+              id: 13,
+              name: "Range Rover Autobiography",
+              brand: "Range Rover",
+              cost: 12450000000,
+              profit: 20,
+            },
+            {
+              id: 14,
+              name: "Range Rover Discovery",
+              brand: "Range Rover",
+              cost: 6300000000,
+              profit: 18,
+            },
+            {
+              id: 15,
+              name: "Ferrari SF90 XX Spider",
+              brand: "Ferrari",
+              cost: 16420000000,
+              profit: 25,
+            },
+            {
+              id: 16,
+              name: "Ferrari 296 Speciale",
+              brand: "Ferrari",
+              cost: 26340000000,
+              profit: 25,
+            },
+            {
+              id: 17,
+              name: "Ferrari LaFerrari",
+              brand: "Ferrari",
+              cost: 28420000000,
+              profit: 25,
+            },
+          ];
+
+      // --- Khôi phục giá trị bộ lọc nếu có ---
+      const filters = JSON.parse(localStorage.getItem("carFilters") || "{}");
+      if (filters.name)
+        document.getElementById("searchName").value = filters.name;
+      if (filters.brand)
+        document.getElementById("searchBrand").value = filters.brand;
+      if (filters.price)
+        document.getElementById("searchPrice").value = filters.price;
+      if (filters.profit)
+        document.getElementById("searchProfit").value = filters.profit;
+
+      function renderTable(filteredCars = cars) {
+        const tbody = document.getElementById("pricingTable");
+        tbody.innerHTML = "";
+
+        filteredCars.forEach((car) => {
+          const sellingPrice = Math.round(car.cost * (1 + car.profit / 100));
+          const tr = document.createElement("tr");
+
+          tr.innerHTML = `
+    <td>${car.name}</td>
+    <td>${car.brand}</td>
+    <td>
+      <div class="input-wrap">
+        <input 
+          type="text" 
+          value="${formatCurrency(car.cost)}" 
+          oninput="formatCostInput(this)" 
+          onchange="updateCost(${car.id}, this.value)"
+        >
+        <span>₫</span>
+      </div>
+    </td>
+    <td>
+      <div class="input-wrap">
+        <input 
+          type="number" 
+          value="${car.profit}" 
+          onchange="updateProfit(${car.id}, this.value)"
+        >
+        <span>%</span>
+      </div>
+    </td>
+    <td>${formatCurrency(sellingPrice)}</td>
+    `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function updateProfit(id, newProfit) {
+        const car = cars.find((c) => c.id == id);
+        car.profit = Number(newProfit);
+        saveCars();
+        searchTable();
+      }
+
+      function updateCost(id, formattedValue) {
+        const car = cars.find((c) => c.id == id);
+        const plainValue = parseCurrency(formattedValue);
+        car.cost = isNaN(plainValue) ? 0 : plainValue;
+        saveCars();
+        searchTable();
+      }
+
+      function saveCars() {
+        localStorage.setItem("carsData", JSON.stringify(cars));
+      }
+
+      function formatCostInput(input) {
+        const cursorPos = input.selectionStart;
+        const raw = input.value.replace(/\D/g, "");
+        input.value = formatCurrency(raw);
+        input.setSelectionRange(cursorPos, cursorPos);
+      }
+
+      function formatCurrency(value) {
+        const num = Number(value);
+        if (isNaN(num)) return "";
+        return num.toLocaleString("vi-VN");
+      }
+
+      function parseCurrency(value) {
+        return Number(value.replace(/\./g, "").replace(/,/g, ""));
+      }
+      // Hàm định dạng ô nhập giá trong bộ lọc
+      function formatFilterPriceInput(input) {
+        const cursorPos = input.selectionStart;
+        const raw = input.value.replace(/\D/g, ""); // chỉ giữ số
+        input.value = formatCurrency(raw); // định dạng với dấu chấm
+        input.setSelectionRange(cursorPos, cursorPos); // giữ con trỏ
+      }
+
+      function searchTable() {
+        const nameQuery = document
+          .getElementById("searchName")
+          .value.trim()
+          .toLowerCase();
+        const brandQuery = document
+          .getElementById("searchBrand")
+          .value.trim()
+          .toLowerCase();
+        const priceQuery = document
+          .getElementById("searchPrice")
+          .value.trim()
+          .toLowerCase();
+        const profitQuery = document
+          .getElementById("searchProfit")
+          .value.trim()
+          .toLowerCase();
+        const normalizedPriceQuery = priceQuery.replace(/[.,\s]/g, "");
+        // Lưu bộ lọc
+        localStorage.setItem(
+          "carFilters",
+          JSON.stringify({
+            name: nameQuery,
+            brand: brandQuery,
+            price: priceQuery,
+            profit: profitQuery,
+          })
+        );
+
+        const filtered = cars.filter((car) => {
+          const sellingPrice = car.cost * (1 + car.profit / 100);
+
+          const nameMatch = car.name.toLowerCase().includes(nameQuery);
+          const brandMatch = car.brand.toLowerCase().includes(brandQuery);
+
+          const costStr = formatCurrency(car.cost).toLowerCase();
+          const normalizedPriceQuery = priceQuery.replace(/\D/g, ""); // chỉ giữ số
+          const costPlain = car.cost.toString(); // giá thuần không dấu
+          const priceMatch = costPlain.includes(normalizedPriceQuery);
+
+          const profitMatch = `${car.profit}`
+            .toLowerCase()
+            .includes(profitQuery);
+
+          return nameMatch && brandMatch && priceMatch && profitMatch;
+        });
+
+        renderTable(filtered);
+      }
+
+      function resetFilters() {
+        document.getElementById("searchName").value = "";
+        document.getElementById("searchBrand").value = "";
+        document.getElementById("searchPrice").value = "";
+        document.getElementById("searchProfit").value = "";
+        localStorage.removeItem("carFilters");
+        renderTable(cars);
+      }
+
+      renderTable();
+    </script>
+  </body>
+</html>

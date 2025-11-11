@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Carent Admin - Quản lý nhập xe</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: #e5e6e8;
+        margin: 0;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        background: linear-gradient(180deg, #0e1117 0%, #1a1d24 100%);
+        color: #d3d6dc;
+        padding-top: 30px;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .sidebar h4 {
+        position: relative;
+        text-align: center;
+        margin-bottom: 40px;
+        font-weight: 800;
+        font-size: 1.6rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: transparent;
+        background: linear-gradient(145deg, #c0c0c0, #ffffff, #800020);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.15);
+        transition: all 0.4s ease;
+      }
+
+      .sidebar h4:hover {
+        text-shadow: 0 0 6px rgba(200, 0, 60, 0.4),
+          0 0 12px rgba(255, 255, 255, 0.3), 0 0 24px rgba(180, 0, 40, 0.25);
+        transform: scale(1.03);
+        filter: brightness(1.15);
+      }
+
+      .sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #aab0b9;
+        padding: 10px 22px;
+        text-decoration: none;
+        border-radius: 10px;
+        margin: 4px 10px;
+        transition: 0.3s;
+        font-weight: 400;
+        font-size: 0.93rem;
+        letter-spacing: 0.3px;
+      }
+
+      .sidebar a:hover,
+      .sidebar a.active {
+        background: #2b3142;
+        color: #fff;
+        transform: translateX(4px);
+        font-weight: 500;
+      }
+      .container {
+        padding: 20px;
+        margin-left: 250px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+
+      th,
+      td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+
+      th {
+        background: #800020;
+        color: white;
+      }
+      button,
+      .btn,
+      .btn-flashy,
+      .btn-danger,
+      .btn-success,
+      .btn-warning {
+        background: linear-gradient(145deg, #800020, #b3002d);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 10px rgba(128, 0, 32, 0.3);
+      }
+
+      button:hover,
+      .btn:hover {
+        background: linear-gradient(145deg, #a0002a, #cc0033);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(128, 0, 32, 0.4);
+      }
+
+      button:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 6px rgba(128, 0, 32, 0.2);
+      }
+      .btn-flashy {
+        background: linear-gradient(145deg, #8b001f, #c00030);
+        box-shadow: 0 6px 14px rgba(128, 0, 32, 0.35);
+      }
+
+      .btn-flashy:hover {
+        background: linear-gradient(145deg, #a30029, #e0003a);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 18px rgba(128, 0, 32, 0.45);
+      }
+
+      .actions button {
+        margin-right: 5px;
+      }
+
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        width: 700px;
+        max-height: 90vh;
+        overflow: auto;
+      }
+
+      .modal-content input,
+      .modal-content select {
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 8px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+
+      .car-entry {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+
+      .car-entry input {
+        width: 100px;
+      }
+
+      #totalCost {
+        font-weight: bold;
+      }
+
+      .content {
+        margin-left: 260px;
+        padding: 15px;
+        min-height: 100vh;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fff;
+        padding: 5px 10px;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        margin-bottom: 25px;
+      } /* ====== Search Box ====== */
+      #searchBox {
+        width: calc(100% - 260px); /* trừ sidebar */
+        margin-left: 10px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: 1px solid #ccc;
+        font-size: 0.95rem;
+        outline: none;
+        transition: all 0.3s ease;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      #searchBox:focus {
+        border-color: #800020;
+        box-shadow: 0 0 6px rgba(128, 0, 32, 0.3);
+      }
+      td:nth-child(4) span,
+      td:nth-child(4) {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #800020, #b3002d);
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 4px 8px rgba(128, 0, 32, 0.3);
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      td:nth-child(4) span:hover {
+        background: linear-gradient(145deg, #a0002a, #cc0033);
+        box-shadow: 0 6px 12px rgba(128, 0, 32, 0.4);
+      }
+
+      #searchBox {
+        width: calc(100% - 260px);
+        margin-left: 10px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: 1px solid #ccc;
+        font-size: 0.95rem;
+        outline: none;
+        transition: all 0.3s ease;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      #searchBox:focus {
+        border-color: #800020;
+        box-shadow: 0 0 6px rgba(128, 0, 32, 0.3);
+      }
+
+      td:nth-child(4) span,
+      td:nth-child(4) {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #800020, #b3002d);
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 4px 8px rgba(128, 0, 32, 0.3);
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      td:nth-child(4) span:hover {
+        background: linear-gradient(145deg, #a0002a, #cc0033);
+
+        box-shadow: 0 6px 12px rgba(128, 0, 32, 0.4);
+      }
+
+      td:nth-child(4) {
+        text-align: center;
+      }
+
+      td:nth-child(4) {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      td:nth-child(4)::before {
+        content: attr(data-status);
+      }
+      td:nth-child(4) span,
+      td:nth-child(4) {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 12px;
+        background: linear-gradient(145deg, #800020, #b3002d);
+        color: #fff;
+        font-weight: 600;
+        text-align: center;
+        box-shadow: 0 4px 8px rgba(128, 0, 32, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      td:nth-child(4) span:hover {
+        background: linear-gradient(145deg, #a0002a, #cc0033);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(128, 0, 32, 0.4);
+      }
+      a[href^="#detail"] {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #fdf0f2;
+        color: #800020;
+        font-weight: 600;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      a[href^="#detail"]:hover {
+        background: #800020;
+        color: #fff;
+        box-shadow: 0 4px 10px rgba(128, 0, 32, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .close-modal {
+        display: inline-block;
+        padding: 8px 16px;
+        margin-top: 10px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #800020, #b3002d);
+        color: #fff;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        text-align: center;
+      }
+
+      .close-modal:hover {
+        background: linear-gradient(145deg, #a0002a, #cc0033);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(128, 0, 32, 0.35);
+      }
+      .import-info p {
+        margin: 4px 0;
+        font-size: 0.95rem;
+      }
+      .import-info strong {
+        color: #800020;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <h4 onclick="window.location.href='index-admin.html'">Carent</h4>
+      <a href="index-admin.html"
+        ><i class="fas fa-gauge"></i> Trung Tâm Admin</a
+      >
+      <a href="users.html"><i class="fas fa-users"></i> Người dùng</a>
+      <a href="categories.html"><i class="fas fa-car"></i> Hãng xe</a>
+      <a href="products.html"><i class="fas fa-boxes-stacked"></i> Sản phẩm</a>
+      <a href="imports.html" class="active"
+        ><i class="fas fa-truck-loading"></i> Nhập hàng</a
+      >
+      <a href="pricing.html"><i class="fas fa-tags"></i> Giá bán</a>
+      <a href="orders.html"><i class="fas fa-receipt"></i> Đơn hàng</a>
+      <a href="inventory.html"><i class="fas fa-warehouse"></i> Tồn kho</a>
+    </div>
+
+    <div class="content">
+      <div class="topbar">
+        <h2>Quản lý nhập xe, Carent</h2>
+        <button onclick="openAddModal()">+ Thêm phiếu nhập</button>
+      </div>
+      <input
+        type="text"
+        id="searchBox"
+        placeholder="Tìm phiếu"
+        style="margin-left: 10px; padding: 15px"
+        oninput="filterImports()"
+      />
+      <table>
+        <thead>
+          <tr>
+            <th>Mã phiếu</th>
+            <th>Ngày nhập</th>
+            <th>Tổng tiền</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+            <th>Chi tiết</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>PN001</td>
+            <td>19/06/2025</td>
+            <td>78.900.000.000 VNĐ</td>
+            <td>Hoàn tất</td>
+            <td>
+              <button class="btn-delete">Xóa</button>
+              <button class="btn-edit" onclick="openEditModal(this)">
+                Sửa
+              </button>
+            </td>
+
+            <td><a href="#detailPN001">Xem chi tiết</a></td>
+          </tr>
+          <tr>
+            <td>PN002</td>
+            <td>30/06/2025</td>
+            <td>81.160.000.000 VNĐ</td>
+            <td>Hoàn tất</td>
+            <td>
+              <button class="btn-delete">Xóa</button>
+              <button class="btn-edit" onclick="openEditModal(this)">
+                Sửa
+              </button>
+            </td>
+
+            <td><a href="#detailPN002">Xem chi tiết</a></td>
+          </tr>
+          <tr>
+            <td>PN003</td>
+            <td>15/07/2025</td>
+            <td>124.500.000.000 VNĐ</td>
+            <td>Chưa hoàn tất</td>
+            <td>
+              <button class="btn-delete">Xóa</button>
+              <button class="btn-edit" onclick="openEditModal(this)">
+                Sửa
+              </button>
+            </td>
+            <td><a href="#detailPN003">Xem chi tiết</a></td>
+          </tr>
+          <tr>
+            <td>PN004</td>
+            <td>02/08/2025</td>
+            <td>115.880.000.000 VNĐ</td>
+            <td>Hoàn tất</td>
+            <td>
+              <button class="btn-delete">Xóa</button>
+              <button class="btn-edit" onclick="openEditModal(this)">
+                Sửa
+              </button>
+            </td>
+            <td><a href="#detailPN004">Xem chi tiết</a></td>
+          </tr>
+          <tr>
+            <td>PN005</td>
+            <td>30/08/2025</td>
+            <td>101.060.000.000 VNĐ</td>
+            <td>Chưa hoàn tất</td>
+            <td>
+              <button class="btn-delete">Xóa</button>
+              <button class="btn-edit" onclick="openEditModal(this)">
+                Sửa
+              </button>
+            </td>
+
+            <td><a href="#detailPN005">Xem chi tiết</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div id="detailPN001" class="modal">
+      <div class="modal-content">
+        <h3>Chi tiết PN001</h3>
+        <div class="import-info" style="margin-bottom: 15px">
+          <p><strong>Mã phiếu:</strong> PN001</p>
+          <p><strong>Ngày nhập:</strong> 27/09/2025</p>
+          <p><strong>Người nhập:</strong> Trần Lê Minh Nhật</p>
+          <p><strong>Nhà cung cấp:</strong> CarDay</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên xe</th>
+              <th>Số lượng</th>
+              <th>Giá nhập</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Porsche 911</td>
+              <td>5</td>
+              <td>11.500.000.000</td>
+              <td>57.500.000.000</td>
+            </tr>
+            <tr>
+              <td>Audi Q8</td>
+              <td>5</td>
+              <td>4.500.000.000</td>
+              <td>22.500.000.000</td>
+            </tr>
+            <tr>
+              <td>Audi RS Etron</td>
+              <td>5</td>
+              <td>7.800.000.000</td>
+              <td>39.000.000.000</td>
+            </tr>
+            <tr>
+              <td>Audi Sportback</td>
+              <td>5</td>
+              <td>6.200.000.000</td>
+              <td>31.000.000.000</td>
+            </tr>
+            <tr>
+              <td>Lamborghini Sian Roadster</td>
+              <td>1</td>
+              <td>22.300.000.000</td>
+              <td>22.300.000.000</td>
+            </tr>
+            <tr>
+              <td>Lamborghini Urus SE</td>
+              <td>2</td>
+              <td>18.600.000.000</td>
+              <td>37.200.000.000</td>
+            </tr>
+          </tbody>
+        </table>
+        <a href="#" class="close-modal">Đóng</a>
+      </div>
+    </div>
+    <div id="detailPN002" class="modal">
+      <div class="modal-content">
+        <h3>Chi tiết PN002</h3>
+        <div class="import-info" style="margin-bottom: 15px">
+          <p><strong>Mã phiếu:</strong> PN002</p>
+          <p><strong>Ngày nhập:</strong> 19/06/2025</p>
+          <p><strong>Người nhập:</strong> Nguyễn Mạnh Hùng</p>
+          <p><strong>Nhà cung cấp:</strong> AutoLuxury</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên xe</th>
+              <th>Số lượng</th>
+              <th>Giá nhập</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>McLaren M6 GT</td>
+              <td>1</td>
+              <td>17.400.000.000</td>
+              <td>17.400.000.000</td>
+            </tr>
+            <tr>
+              <td>Porsche 718 Cayman</td>
+              <td>5</td>
+              <td>9.860.000.000</td>
+              <td>49.300.000.000</td>
+            </tr>
+            <tr>
+              <td>Porsche Panamera 4</td>
+              <td>5</td>
+              <td>6.400.000.000</td>
+              <td>32.000.000.000</td>
+            </tr>
+            <tr>
+              <td>Range Rover Discovery</td>
+              <td>4</td>
+              <td>6.300.000.000</td>
+              <td>25.200.000.000</td>
+            </tr>
+            <tr>
+              <td>Range Rover Autobiography</td>
+              <td>2</td>
+              <td>12.450.000.000</td>
+              <td>24.900.000.000</td>
+            </tr>
+          </tbody>
+        </table>
+        <a href="#" class="close-modal">Đóng</a>
+      </div>
+    </div>
+    <div id="detailPN003" class="modal">
+      <div class="modal-content">
+        <h3>Chi tiết PN003</h3>
+        <div class="import-info" style="margin-bottom: 15px">
+          <p><strong>Mã phiếu:</strong> PN003</p>
+          <p><strong>Ngày nhập:</strong> 30/05/2025</p>
+          <p><strong>Người nhập:</strong> Ngô Gia Khánh</p>
+          <p><strong>Nhà cung cấp:</strong> SuperCar</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên xe</th>
+              <th>Số lượng</th>
+              <th>Giá nhập</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Lamborghini Sian Roadster</td>
+              <td>3</td>
+              <td>22.300.000.000</td>
+              <td>66.900.000.000</td>
+            </tr>
+            <tr>
+              <td>Lamborghini Urus SE</td>
+              <td>3</td>
+              <td>18.600.000.000</td>
+              <td>55.800.000.000</td>
+            </tr>
+          </tbody>
+        </table>
+        <a href="#" class="close-modal">Đóng</a>
+      </div>
+    </div>
+    <div id="detailPN004" class="modal">
+      <div class="modal-content">
+        <h3>Chi tiết PN004</h3>
+        <div class="import-info" style="margin-bottom: 15px">
+          <p><strong>Mã phiếu:</strong> PN004</p>
+          <p><strong>Ngày nhập:</strong> 06/11/2025</p>
+          <p><strong>Người nhập:</strong> Nguyễn Duy Đăng Khoa</p>
+          <p><strong>Nhà cung cấp:</strong> AutoLuxury</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên xe</th>
+              <th>Số lượng</th>
+              <th>Giá nhập</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ferrari SF90 XX Spider</td>
+              <td>3</td>
+              <td>16.420.000.000</td>
+              <td>49.260.000.000</td>
+            </tr>
+            <tr>
+              <td>Ferrari 296 Speciale</td>
+              <td>2</td>
+              <td>26.340.000.000</td>
+              <td>52.680.000.000</td>
+            </tr>
+            <tr>
+              <td>Ferrari LaFerrari</td>
+              <td>2</td>
+              <td>28.420.000.000</td>
+              <td>56.840.000.000</td>
+            </tr>
+          </tbody>
+        </table>
+        <a href="#" class="close-modal">Đóng</a>
+      </div>
+    </div>
+    <div id="detailPN005" class="modal">
+      <div class="modal-content">
+        <h3>Chi tiết PN005</h3>
+        <div class="import-info" style="margin-bottom: 15px">
+          <p><strong>Mã phiếu:</strong> PN005</p>
+          <p><strong>Ngày nhập:</strong> 19/06/2025</p>
+          <p><strong>Người nhập:</strong> Nguyễn Đỗ Đạt</p>
+          <p><strong>Nhà cung cấp:</strong> LuxuryCar</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên xe</th>
+              <th>Số lượng</th>
+              <th>Giá nhập</th>
+              <th>Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Porsche Macan 4S</td>
+              <td>2</td>
+              <td>3.200.000.000</td>
+              <td>6.400.000.000</td>
+            </tr>
+            <tr>
+              <td>McLaren 720S</td>
+              <td>2</td>
+              <td>7.400.000.000</td>
+              <td>14.800.000.000</td>
+            </tr>
+            <tr>
+              <td>McLaren M6 GT</td>
+              <td>1</td>
+              <td>17.400.000.000</td>
+              <td>17.400.000.000</td>
+            </tr>
+            <tr>
+              <td>McLaren Solus GT</td>
+              <td>2</td>
+              <td>11.800.000.000</td>
+              <td>23.600.000.000</td>
+            </tr>
+            <tr>
+              <td>Porsche 718 Cayman</td>
+              <td>5</td>
+              <td>9.860.000.000</td>
+              <td>49.300.000.000</td>
+            </tr>
+            <tr>
+              <td>Porsche Panamera 4</td>
+              <td>5</td>
+              <td>6.400.000.000</td>
+              <td>32.000.000.000</td>
+            </tr>
+            <tr>
+              <td>Range Rover Discovery</td>
+              <td>5</td>
+              <td>6.300.000.000</td>
+              <td>31.500.000.000</td>
+            </tr>
+            <tr>
+              <td>Range Rover Autobiography</td>
+              <td>5</td>
+              <td>12.450.000.000</td>
+              <td>62.250.000.000</td>
+            </tr>
+          </tbody>
+        </table>
+        <a href="#" class="close-modal">Đóng</a>
+      </div>
+    </div>
+    <div id="editImportModal" class="modal">
+      <div class="modal-content">
+        <h3>Sửa phiếu nhập</h3>
+        <label>Mã phiếu:</label>
+        <input type="text" placeholder="PNxxx" />
+        <label>Người nhập:</label>
+        <input type="text" id="editUser" placeholder="Tên người nhập" />
+
+        <label>Nhà cung cấp:</label>
+        <input type="text" id="editSupplier" placeholder="Tên nhà cung cấp" />
+
+        <label>Ngày nhập:</label>
+        <input type="date" />
+
+        <label>Chi tiết xe:</label>
+        <div id="editCarsContainer">
+          <div class="car-entry">
+            <input type="text" placeholder="Tên xe" />
+            <input type="number" placeholder="Số lượng" min="1" />
+            <input type="number" placeholder="Giá nhập" min="0" />
+            <button type="button" onclick="this.parentElement.remove()">
+              Xóa
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="
+          const div = document.createElement('div');
+          div.className='car-entry';
+          div.innerHTML = '<input type=\'text\' placeholder=\'Tên xe\' /><input type=\'number\' placeholder=\'Số lượng\' min=\'1\' /><input type=\'number\' placeholder=\'Giá nhập\' min=\'0\' /><button type=\'button\' onclick=\'this.parentElement.remove()\'>Xóa</button>';
+          document.getElementById('editCarsContainer').appendChild(div);
+        "
+        >
+          + Thêm xe
+        </button>
+
+        <p
+          style="color: green; font-weight: bold; display: none"
+          id="editSuccessMsg"
+        >
+          Cập nhật thành công!
+        </p>
+
+        <div style="margin-top: 15px">
+          <button
+            class="btn-flashy"
+            onclick="
+            document.getElementById('editSuccessMsg').style.display='block';
+          "
+          >
+            Lưu
+          </button>
+          <a
+            href="#"
+            class="close-modal"
+            onclick="document.getElementById('editImportModal').classList.remove('active')"
+            >Đóng</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Thêm dưới cùng trước </body> -->
+    <div id="addImportModal" class="modal">
+      <div class="modal-content">
+        <h3>Thêm phiếu nhập</h3>
+        <label>Mã phiếu:</label>
+        <input type="text" id="newCode" placeholder="PNxxx" />
+        <label>Người nhập:</label>
+        <input type="text" id="newUser" placeholder="Tên người nhập" />
+
+        <label>Nhà cung cấp:</label>
+        <input type="text" id="newSupplier" placeholder="Tên nhà cung cấp" />
+
+        <label>Ngày nhập:</label>
+        <input type="date" id="newDate" />
+
+        <label>Chi tiết xe:</label>
+        <div id="newCarsContainer">
+          <div class="car-entry">
+            <input type="text" placeholder="Tên xe" />
+            <input type="number" placeholder="Số lượng" min="1" />
+            <input type="number" placeholder="Giá nhập" min="0" />
+            <button type="button" onclick="removeCarEntry(this)">Xóa</button>
+          </div>
+        </div>
+        <button type="button" onclick="addCarEntry()">+ Thêm xe</button>
+
+        <p
+          id="successMsg"
+          style="color: green; font-weight: bold; display: none"
+        >
+          Thêm phiếu nhập thành công!
+        </p>
+
+        <div style="margin-top: 15px">
+          <button onclick="saveImport()" class="btn-flashy">Lưu</button>
+          <a href="#" class="close-modal">Đóng</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openAddModal() {
+        const modal = document.getElementById("addImportModal");
+        modal.classList.add("active");
+        document.getElementById("successMsg").style.display = "none";
+        resetAddForm();
+      }
+
+      function addCarEntry() {
+        const container = document.getElementById("newCarsContainer");
+        const div = document.createElement("div");
+        div.className = "car-entry";
+        div.innerHTML = `
+      <input type="text" placeholder="Tên xe" />
+      <input type="number" placeholder="Số lượng" min="1" />
+      <input type="number" placeholder="Giá nhập" min="0" />
+      <button type="button" onclick="removeCarEntry(this)">Xóa</button>
+    `;
+        container.appendChild(div);
+      }
+
+      function removeCarEntry(btn) {
+        btn.parentElement.remove();
+      }
+
+      function saveImport() {
+        const code = document.getElementById("newCode").value || "PNxxx";
+        document.getElementById(
+          "successMsg"
+        ).innerText = `Thêm phiếu ${code} thành công!`;
+        document.getElementById("successMsg").style.display = "block";
+        resetAddForm();
+      }
+
+      function resetAddForm() {
+        document.getElementById("newCode").value = "";
+        document.getElementById("newDate").value = "";
+        const container = document.getElementById("newCarsContainer");
+        container.innerHTML = `<div class="car-entry">
+      <input type="text" placeholder="Tên xe" />
+      <input type="number" placeholder="Số lượng" min="1" />
+      <input type="number" placeholder="Giá nhập" min="0" />
+      <button type="button" onclick="removeCarEntry(this)">Xóa</button>
+    </div>`;
+      }
+      document
+        .querySelectorAll("#addImportModal .close-modal")
+        .forEach((btn) => {
+          btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            const modal = this.closest(".modal");
+            if (modal) modal.classList.remove("active");
+          });
+        });
+      function openEditModal(btn) {
+        const row = btn.closest("tr");
+        const status = row.querySelector("td:nth-child(4)").innerText.trim();
+
+        if (status === "Hoàn tất") {
+          alert("Phiếu này đã hoàn tất, không thể sửa!");
+          return;
+        }
+
+        const modal = document.getElementById("editImportModal");
+        modal.classList.add("active");
+        modal.querySelector("#editCode").value = row.cells[0].innerText;
+        modal.querySelector("#editDate").value = row.cells[1].innerText
+          .split("/")
+          .reverse()
+          .join("-");
+      }
+    </script>
+
+    <script>
+      document.querySelectorAll('a[href^="#detail"]').forEach((link) => {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          const modalId = this.getAttribute("href");
+          const modal = document.querySelector(modalId);
+          if (modal) modal.classList.add("active");
+        });
+      });
+      document.querySelectorAll(".close-modal").forEach((btn) => {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          const modal = this.closest(".modal");
+          if (modal) modal.classList.remove("active");
+        });
+      });
+      document.querySelectorAll(".modal").forEach((modal) => {
+        modal.addEventListener("click", function (e) {
+          if (e.target === modal) {
+            modal.classList.remove("active");
+          }
+        });
+      });
+      document.querySelectorAll(".btn-delete").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const row = this.closest("tr");
+          const orderCode = row.querySelector("td:first-child").innerText;
+          if (confirm(`Bạn có chắc chắn muốn xóa phiếu ${orderCode}?`)) {
+            alert(`Xóa phiếu ${orderCode} thành công!`);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
